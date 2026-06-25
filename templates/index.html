@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Hub | Live Updates</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Controls -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-cube animate-float"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <span class="sub-brand">Release Hub</span>
+                </div>
+            </div>
+
+            <!-- Stats Card -->
+            <div class="stats-card glass">
+                <div class="stat-item">
+                    <span class="stat-label">System Status</span>
+                    <span class="stat-value text-success">
+                        <span class="pulse-dot"></span> Live Feed
+                    </span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Days</span>
+                    <span id="total-days" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Updates</span>
+                    <span id="total-updates" class="stat-value">0</span>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="controls-section">
+                <button id="btn-refresh" class="btn btn-primary btn-block">
+                    <i id="refresh-icon" class="fa-solid fa-rotate"></i>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+
+            <!-- Search Panel -->
+            <div class="search-box glass">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search release notes...">
+            </div>
+
+            <!-- Type Filter list -->
+            <div class="filter-section">
+                <h3>Filter by Category</h3>
+                <div class="filter-pills">
+                    <button class="filter-pill active" data-filter="all">
+                        <span class="pill-dot" style="background-color: var(--accent-primary);"></span>
+                        All Updates
+                    </button>
+                    <button class="filter-pill" data-filter="Feature">
+                        <span class="pill-dot" style="background-color: var(--type-feature);"></span>
+                        Features
+                    </button>
+                    <button class="filter-pill" data-filter="Breaking">
+                        <span class="pill-dot" style="background-color: var(--type-breaking);"></span>
+                        Breaking
+                    </button>
+                    <button class="filter-pill" data-filter="Announcement">
+                        <span class="pill-dot" style="background-color: var(--type-announcement);"></span>
+                        Announcements
+                    </button>
+                    <button class="filter-pill" data-filter="Change">
+                        <span class="pill-dot" style="background-color: var(--type-change);"></span>
+                        Changes
+                    </button>
+                    <button class="filter-pill" data-filter="Issue">
+                        <span class="pill-dot" style="background-color: var(--type-issue);"></span>
+                        Issues
+                    </button>
+                </div>
+            </div>
+
+            <footer class="sidebar-footer">
+                <p>Data loaded from official Google Cloud BigQuery RSS feed.</p>
+                <p class="copyright">&copy; 2026 BigQuery Release Hub</p>
+            </footer>
+        </aside>
+
+        <!-- Main Display Content Area -->
+        <main class="content-area">
+            <header class="content-header">
+                <div class="header-info">
+                    <h2>Release Timeline</h2>
+                    <p class="subtitle">Stay updated with the latest Google Cloud BigQuery releases and features.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" class="header-link glass-btn" title="View Source XML">
+                        <i class="fa-solid fa-xml"></i> RSS Source
+                    </a>
+                </div>
+            </header>
+
+            <!-- Loading Skeleton Screen -->
+            <div id="loading-container" class="skeleton-container hidden">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+
+            <!-- Feed Timeline Container -->
+            <div id="feed-container" class="timeline-container">
+                <!-- Injected dynamically by JS -->
+            </div>
+            
+            <!-- Empty Search State -->
+            <div id="empty-state" class="empty-state hidden">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3>No updates match your criteria</h3>
+                <p>Try adjusting your search terms or selecting a different category filter.</p>
+                <button id="btn-clear-search" class="btn btn-secondary">Clear Filters</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter/X Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-container glass">
+            <div class="modal-header">
+                <button id="btn-close-modal" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
+                <div class="modal-title">Share on X / Twitter</div>
+            </div>
+            <div class="modal-body">
+                <div class="tweet-composer">
+                    <div class="composer-profile">
+                        <div class="profile-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <span class="profile-name">Cloud Explorer</span>
+                            <span class="profile-handle">@cloud_developer</span>
+                        </div>
+                    </div>
+                    
+                    <div class="composer-input-wrapper">
+                        <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+                    </div>
+
+                    <div class="composer-toolbar">
+                        <div class="composer-actions">
+                            <span class="char-counter">280</span>
+                            <svg class="progress-ring" width="24" height="24">
+                                <circle class="progress-ring__circle-bg" stroke="#2f3336" stroke-width="2.5" fill="transparent" r="10" cx="12" cy="12"/>
+                                <circle class="progress-ring__circle" stroke="var(--accent-primary)" stroke-width="2.5" fill="transparent" r="10" cx="12" cy="12"/>
+                            </svg>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="btn-simulate-tweet" class="btn btn-secondary">
+                                <i class="fa-solid fa-paper-plane"></i> Simulate Post
+                            </button>
+                            <button id="btn-post-twitter" class="btn btn-primary">
+                                <i class="fa-brands fa-x-twitter"></i> Post to X
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-notification" class="toast-container hidden">
+        <div class="toast-content glass">
+            <i class="fa-solid fa-circle-check toast-icon"></i>
+            <span id="toast-message">Action completed successfully</span>
+        </div>
+    </div>
+
+    <!-- App JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
